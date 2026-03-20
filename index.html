@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Contacto | AppScript Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0f0e0d;
+      --ink-muted: #5a5651;
+      --ink-faint: #b0aca6;
+      --surface: #faf9f7;
+      --surface-raised: #ffffff;
+      --gold: #b8924a;
+      --gold-light: #e8d5aa;
+      --gold-faint: #f5edd8;
+      --danger: #c0392b;
+      --success: #1a7a4a;
+      --radius: 4px;
+      --radius-lg: 10px;
+      --shadow: 0 2px 24px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(184,146,74,0.08) 0%, transparent 60%),
+        radial-gradient(circle at 90% 90%, rgba(184,146,74,0.05) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 1rem;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .brand-mark::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: var(--gold-faint);
+    }
+
+    .brand-mark svg { position: relative; z-index: 1; }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .card {
+      background: var(--surface-raised);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(184,146,74,0.15);
+      padding: 2.25rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gold-faint);
+    }
+
+    .field-group { margin-bottom: 1.25rem; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    label .required { color: var(--gold); margin-left: 2px; }
+
+    input, select {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border: 1.5px solid #e5e0d8;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 300;
+      color: var(--ink);
+      background: var(--surface);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input::placeholder { color: var(--ink-faint); font-weight: 300; }
+    input:hover, select:hover { border-color: var(--gold-light); }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+      background: var(--surface-raised);
+      box-shadow: 0 0 0 3px rgba(184,146,74,0.1);
+    }
+
+    input.error, select.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.08);
+    }
+
+    .select-wrapper { position: relative; }
+
+    .select-wrapper::after {
+      content: '';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 6px;
+      background: var(--ink-muted);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      pointer-events: none;
+    }
+
+    select { cursor: pointer; padding-right: 36px; }
+
+    .field-hint { margin-top: 0.35rem; font-size: 0.72rem; color: var(--ink-faint); }
+    .field-error { margin-top: 0.35rem; font-size: 0.72rem; color: var(--danger); display: none; }
+
+    .field-group.has-error .field-error { display: block; }
+    .field-group.has-error .field-hint  { display: none; }
+
+    .divider { border: none; border-top: 1px solid #f0ebe3; margin: 1.75rem 0; }
+
+    .btn-submit {
+      width: 100%;
+      height: 52px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.12s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(184,146,74,0.2), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-submit:hover::before { opacity: 1; }
+    .btn-submit:hover { background: #1a1917; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { background: #c8c4bc; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-submit:disabled::before { opacity: 0; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-text { opacity: 0.7; }
+
+    .privacy-note {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--ink-faint);
+      line-height: 1.6;
+    }
+
+    .message-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem 0 0.5rem;
+    }
+
+    .message-overlay.visible { display: flex; }
+
+    .message-icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .success-icon { background: #edf7f2; border: 1.5px solid #a3d8bc; }
+    .error-icon   { background: #fdf0ef; border: 1.5px solid #e8a9a3; }
+
+    .message-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .message-body {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+      max-width: 320px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .btn-retry {
+      padding: 10px 24px;
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-retry:hover { background: var(--ink); color: #fff; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.75rem 1.5rem; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      .field-row .field-group { margin-bottom: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M9 2L11.5 7H16L12 10.5L13.5 16L9 13L4.5 16L6 10.5L2 7H6.5L9 2Z"
+                fill="none" stroke="#b8924a" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Registro de Contacto</h1>
+      <p class="brand-subtitle">AppScript Pro</p>
+    </div>
+
+    <div class="card">
+
+      <!-- Formulario -->
+      <div id="form-section">
+        <p class="section-label">Información personal</p>
+
+        <form id="contact-form" novalidate>
+
+          <div class="field-group" id="fg-nombre">
+            <label for="nombre">Nombre completo <span class="required">*</span></label>
+            <input type="text" id="nombre" name="nombre" placeholder="Ej. María González" autocomplete="name" />
+            <span class="field-hint">Ingresá tu nombre y apellido</span>
+            <span class="field-error">Por favor ingresá tu nombre</span>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group" id="fg-email">
+              <label for="email">Correo electrónico <span class="required">*</span></label>
+              <input type="email" id="email" name="email" placeholder="correo@ejemplo.com" autocomplete="email" />
+              <span class="field-error">Email inválido</span>
+            </div>
+            <div class="field-group" id="fg-pais">
+              <label for="pais">País</label>
+              <div class="select-wrapper">
+                <select id="pais" name="pais">
+                  <option value="">Seleccioná…</option>
+                  <option value="Argentina" selected>Argentina</option>
+                  <option value="Bolivia">Bolivia</option>
+                  <option value="Brasil">Brasil</option>
+                  <option value="Chile">Chile</option>
+                  <option value="Colombia">Colombia</option>
+                  <option value="Costa Rica">Costa Rica</option>
+                  <option value="Cuba">Cuba</option>
+                  <option value="Ecuador">Ecuador</option>
+                  <option value="El Salvador">El Salvador</option>
+                  <option value="España">España</option>
+                  <option value="Guatemala">Guatemala</option>
+                  <option value="Honduras">Honduras</option>
+                  <option value="México">México</option>
+                  <option value="Nicaragua">Nicaragua</option>
+                  <option value="Panamá">Panamá</option>
+                  <option value="Paraguay">Paraguay</option>
+                  <option value="Perú">Perú</option>
+                  <option value="República Dominicana">Rep. Dominicana</option>
+                  <option value="Uruguay">Uruguay</option>
+                  <option value="Venezuela">Venezuela</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group" id="fg-whatsapp">
+            <label for="whatsapp">WhatsApp <span class="required">*</span></label>
+            <input type="tel" id="whatsapp" name="whatsapp" placeholder="+54 9 11 1234 5678" autocomplete="tel" />
+            <span class="field-hint">Incluí el código de área y país (ej. +54 9 11…)</span>
+            <span class="field-error">Ingresá un número válido (mínimo 7 dígitos)</span>
+          </div>
+
+          <hr class="divider" />
+
+          <button type="submit" class="btn-submit" id="btn-submit">
+            <div class="spinner"></div>
+            <span class="btn-text" id="btn-text">Enviar registro</span>
+          </button>
+
+          <p class="privacy-note">
+            Tus datos son tratados de forma confidencial<br>y no serán compartidos con terceros.
+          </p>
+
+        </form>
+      </div>
+
+      <!-- Estado: Éxito -->
+      <div class="message-overlay" id="msg-success">
+        <div class="message-icon success-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="#1a7a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="message-title">¡Registro exitoso!</h2>
+        <p class="message-body">Tu información fue guardada correctamente.<br>Nos pondremos en contacto a la brevedad.</p>
+      </div>
+
+      <!-- Estado: Error -->
+      <div class="message-overlay" id="msg-error">
+        <div class="message-icon error-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#c0392b" stroke-width="1.5"/>
+            <path d="M12 8v5M12 16v.5" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="message-title">Algo salió mal</h2>
+        <p class="message-body" id="error-detail">Hubo un problema al procesar tu registro. Por favor intentá nuevamente.</p>
+        <button class="btn-retry" id="btn-retry">Intentar de nuevo</button>
+      </div>
+
+    </div>
+
+    <p class="footer">© 2025 AppScript Pro · Formulario seguro</p>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════════
+    //  ▼▼▼  ÚNICO VALOR QUE TENÉS QUE EDITAR  ▼▼▼
+    // ═══════════════════════════════════════════════════
+    const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyPe9o47kPNWJdYXPTuCXgZhRY94uc8_aZQ7tyFmillBB-cGD3NQbrFfQmlGE9DFATksw/exec";
+    // ═══════════════════════════════════════════════════
+
+    (function () {
+      const form        = document.getElementById('contact-form');
+      const btnSubmit   = document.getElementById('btn-submit');
+      const btnText     = document.getElementById('btn-text');
+      const formSection = document.getElementById('form-section');
+      const msgSuccess  = document.getElementById('msg-success');
+      const msgError    = document.getElementById('msg-error');
+      const errorDetail = document.getElementById('error-detail');
+
+      document.getElementById('btn-retry').addEventListener('click', resetForm);
+
+      // ── Validación ──────────────────────────────────
+      function setError(groupId, show) {
+        document.getElementById(groupId).classList.toggle('has-error', show);
+        const input = document.querySelector('#' + groupId + ' input, #' + groupId + ' select');
+        if (input) input.classList.toggle('error', show);
+      }
+
+      function clearErrors() {
+        ['fg-nombre','fg-email','fg-whatsapp'].forEach(id => setError(id, false));
+      }
+
+      function validate(data) {
+        let ok = true;
+        if (!data.nombre) { setError('fg-nombre', true); ok = false; }
+        const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!data.email || !emailRx.test(data.email)) { setError('fg-email', true); ok = false; }
+        const digits = data.whatsapp.replace(/\D/g, '');
+        if (!data.whatsapp || digits.length < 7) { setError('fg-whatsapp', true); ok = false; }
+        return ok;
+      }
+
+      ['nombre','email','whatsapp'].forEach(function(field) {
+        document.getElementById(field).addEventListener('input', function() {
+          setError('fg-' + field, false);
+        });
+      });
+
+      // ── Envío ────────────────────────────────────────
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        clearErrors();
+
+        const data = {
+          nombre:   document.getElementById('nombre').value.trim(),
+          email:    document.getElementById('email').value.trim(),
+          whatsapp: document.getElementById('whatsapp').value.trim(),
+          pais:     document.getElementById('pais').value
+        };
+
+        if (!validate(data)) return;
+
+        setLoading(true);
+
+        try {
+          // Llamada al Web App de Apps Script
+          const response = await fetch(WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(data)
+          });
+
+          if (!response.ok) throw new Error('Error de red: ' + response.status);
+
+          const result = await response.json();
+          setLoading(false);
+
+          if (result && result.success) {
+            showPanel('success');
+          } else {
+            showError(result && result.error ? result.error : 'Error desconocido.');
+          }
+
+        } catch (err) {
+          setLoading(false);
+          showError('No se pudo conectar con el servidor. Verificá tu conexión.');
+        }
+      });
+
+      // ── UI helpers ───────────────────────────────────
+      function setLoading(loading) {
+        btnSubmit.disabled = loading;
+        btnSubmit.classList.toggle('loading', loading);
+        btnSubmit.querySelector('.spinner').style.display = loading ? 'block' : 'none';
+        btnText.textContent = loading ? 'Enviando…' : 'Enviar registro';
+      }
+
+      function showPanel(panel) {
+        formSection.style.display = 'none';
+        msgSuccess.classList.toggle('visible', panel === 'success');
+        msgError.classList.toggle('visible',   panel === 'error');
+      }
+
+      function showError(msg) {
+        errorDetail.textContent = msg || 'Por favor intentá nuevamente.';
+        showPanel('error');
+      }
+
+      function resetForm() {
+        form.reset();
+        clearErrors();
+        formSection.style.display = 'block';
+        msgSuccess.classList.remove('visible');
+        msgError.classList.remove('visible');
+        setLoading(false);
+      }
+
+    })();
+  </script>
+
+</body>
+</html>
